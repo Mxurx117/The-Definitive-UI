@@ -6,6 +6,7 @@
  *
  *****************************************************************************/
 
+#include "KeyNav.h"
 #include "PauseMenu.h"
 #include "Config.h"
 #include "GpsRender.h"
@@ -1928,6 +1929,9 @@ void PauseMenu::HandleMapInput(float screenW, float screenH)
 
 void PauseMenu::HandleClicks(float screenW, float screenH)
 {
+    if (!(m_pSettings && m_pSettings->IsRebindWaiting()))
+        KeyNav::Update(static_cast<const UiRect*>(nullptr), 0, screenW, screenH);
+
     HandleMapInput(screenW, screenH);
 
     HWND hwnd = (RsGlobal.ps && RsGlobal.ps->window) ? RsGlobal.ps->window : nullptr;
@@ -1949,7 +1953,7 @@ void PauseMenu::HandleClicks(float screenW, float screenH)
             return;
     }
 
-    const bool lmb = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+    const bool lmb = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 || KeyNav::Enter();
     const bool clicked = lmb && !m_bLmbWasDown;
     const bool released = !lmb && m_bLmbWasDown;
     m_bLmbWasDown = lmb;

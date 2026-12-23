@@ -17,6 +17,7 @@
 #include "TxdManager.h"
 #include "HookManager.h"
 #include "InputManager.h"
+#include "KeyNav.h"
 #include "C_PcSave.h"
 #include "CGenericGameStorage.h"
 #include "CText.h"
@@ -815,7 +816,7 @@ void MainMenu::HandleClicks(float screenW, float screenH)
         // Focus returned without a held click — process clicks normally this frame
     }
 
-    const bool lmb = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+    const bool lmb = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 || KeyNav::Enter();
     const bool clicked = lmb && !m_bLmbWasDown;
     m_bLmbWasDown = lmb;
 
@@ -1264,6 +1265,32 @@ void MainMenu::Render()
     float w = 0.0f;
     float h = 0.0f;
     GetScreenSize(w, h);
+
+    if (!IsRebindWaiting())
+    {
+        ButtonRect nav[32];
+        int n = 0;
+        if (IsSaveSuccessOpen())
+            nav[n++] = GetOkBtnRect(w, h);
+        else if (IsNewGameConfirmOpen() || IsLoadConfirmOpen())
+        {
+            nav[n++] = GetNewGameBtnRect(0, w, h);
+            nav[n++] = GetNewGameBtnRect(1, w, h);
+        }
+        else if (m_panel != Panel::Settings)
+        {
+            for (int i = 0; i < Layout::Count; ++i)
+                nav[n++] = GetButtonRect(i, w, h);
+            if (m_panel == Panel::Game)
+            {
+                for (int t = 0; t < GetGameTabCount(); ++t)
+                    nav[n++] = GetTabRect(t, GetGameTabWidth(), w, h);
+                for (int s = 0; s < Layout::SlotCount; ++s)
+                    nav[n++] = GetSlotRect(s, w, h);
+            }
+        }
+        KeyNav::Update(nav, n, w, h);
+    }
 
     UpdateHoverSound(w, h);
     HandleClicks(w, h);
