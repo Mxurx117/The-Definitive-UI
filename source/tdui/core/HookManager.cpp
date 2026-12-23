@@ -352,10 +352,10 @@ void __fastcall HookManager::DisplayRadioStationName_Detour(CAERadioTrackManager
         return;
 
     // field_1 == m_bDisplayStationName — arm 2.5s window on retune
-    if (self->field_1 && self->IsVehicleRadioActive())
+        if (self->m_bDisplayStationName && self->IsVehicleRadioActive())
     {
         self->m_nTimeToDisplayRadioName = CTimer::m_snTimeInMilliseconds + 2500;
-        self->field_1 = 0;
+        self->m_bDisplayStationName = false;
     }
 
     if (CTimer::m_snTimeInMilliseconds >= self->m_nTimeToDisplayRadioName)
