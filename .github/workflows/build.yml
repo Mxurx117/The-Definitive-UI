@@ -1,0 +1,44 @@
+name: Compilar mod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Descargar el mod
+        uses: actions/checkout@v6
+
+      - name: Descargar plugin-sdk
+        uses: actions/checkout@v6
+        with:
+          repository: DK22Pac/plugin-sdk
+          ref: b8ffaafb0115de0025f8cef81eb21f713294edc1
+          path: plugin-sdk
+          submodules: recursive
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Compilar plugin-sdk (SA)
+        shell: cmd
+        run: |
+          set "PLUGIN_SDK_DIR=%GITHUB_WORKSPACE%\plugin-sdk"
+          cd plugin-sdk
+          tools\premake\premake5 vs2026 --file=tools\premake\premake5.lua
+          if errorlevel 1 exit /b 1
+          set SLN=plugin.sln
+          if exist plugin.slnx set SLN=plugin.slnx
+          msbuild %SLN% /p:Configuration=Release /p:Platform="Mixed Platforms" /t:plugin_sa /m /v:minimal
+
+      - name: Compilar el mod
+        shell: cmd
+        run: |
+          set "PLUGIN_SDK_DIR=%GITHUB_WORKSPACE%\plugin-sdk"
+          msbuild The-Definitive-UI.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false /m /v:minimal
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-compilado
+          path: bin/The-Definitive-UI.SA.*
+          if-no-files-found: error
